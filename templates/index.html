@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nifty 50 Fundamentals</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: sans-serif; padding: 40px; display: flex; gap: 40px; }
+        .sidebar { width: 30%; background-color: #1e1e1e; padding: 20px; border-radius: 12px; }
+        .stock-btn { width: 100%; padding: 15px; margin-bottom: 10px; background-color: #333; color: white; border: none; border-radius: 8px; cursor: pointer; text-align: left; transition: 0.3s; }
+        .stock-btn:hover { background-color: #00bcd4; color: black; font-weight: bold; }
+        .main-panel { width: 70%; background-color: #1e1e1e; padding: 40px; border-radius: 12px; }
+        .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px; }
+        .metric-card { background-color: #333; padding: 20px; border-radius: 8px; text-align: center; }
+        .metric-value { font-size: 24px; color: #00bcd4; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Nifty Watchlist</h2>
+        {% for ticker, name in stocks.items() %}
+            <button class="stock-btn" onclick="fetchStockData('{{ ticker }}')">{{ name }}</button>
+        {% endfor %}
+    </div>
+    <div class="main-panel">
+        <h1 id="display-name">Select a stock...</h1>
+        <h2 style="color: #4caf50;">₹ <span id="display-price">--</span></h2>
+        <div class="metric-grid">
+            <div class="metric-card"><div>52-Week High</div><div class="metric-value" id="display-high">--</div></div>
+            <div class="metric-card"><div>52-Week Low</div><div class="metric-value" id="display-low">--</div></div>
+            <div class="metric-card"><div>P/E Ratio</div><div class="metric-value" id="display-pe">--</div></div>
+            <div class="metric-card"><div>Profit Margin</div><div class="metric-value" id="display-profit">--</div></div>
+        </div>
+    </div>
+    <script>
+        function fetchStockData(ticker) {
+            document.getElementById("display-name").innerText = "Loading...";
+            fetch(`/api/stock/${ticker}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.error) return alert("Error fetching data!");
+                    document.getElementById("display-name").innerText = d.name;
+                    document.getElementById("display-price").innerText = d.price;
+                    document.getElementById("display-high").innerText = d.high_52;
+                    document.getElementById("display-low").innerText = d.low_52;
+                    document.getElementById("display-pe").innerText = d.pe_ratio;
+                    document.getElementById("display-profit").innerText = d.profit_margin;
+                });
+        }
+    </script>
+</body>
+</html>
